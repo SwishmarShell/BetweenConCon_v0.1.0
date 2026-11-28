@@ -1,7 +1,5 @@
 # BetweenConCon v0.1.0
-<br>
-
-### Download:[Latest Release](https://github.com/SwishmarShell/RoopBackBentou-v0.1.0/releases)
+### Download : [Latest Release](https://github.com/SwishmarShell/RoopBackBentou-v0.1.0/releases)
 --- <br>
 
  ### ・ To make the transition between two PNG (semi-transparent) files for animation appear smooth, they are automatically synthesized, and the 'fps' is interpolated.<br><br>
@@ -28,8 +26,16 @@
 
 
 ## Other
+#### Easy Setup
+> 1. Please prepar to Your Animation illustrator PNG files. (Supports Translucency.)
 
-> The origin of the app name.<br>
+> 2. Cloud your PNG File rename.
+     it's this way
+     [ (First Motion) W01_001.png ]
+     [ (Next Motion) W02_001.png ]
+
+> 3. That's put your PC(windows11) directry to "C:\Anime\Testimages\Source"<br>
+#### The origin of the app name.<br>
 > - In Japanese, the sound of knocking goes 'Kon! Kon! Kon!' and is expressed as 'ConCon'.<br>
 (That was named after Craft Sounds, by me, the artistic 'S-Shar'.)<br>
 <br>
