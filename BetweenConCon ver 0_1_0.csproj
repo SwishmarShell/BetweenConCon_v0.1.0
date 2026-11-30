@@ -8,6 +8,9 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <Platforms>AnyCPU;x64</Platforms>
+    <Version>0.5.2</Version>
+    <Authors>Swishmar.Shell</Authors>
+    <Copyright>Swishmar.Shell</Copyright>
   </PropertyGroup>
 
 </Project>

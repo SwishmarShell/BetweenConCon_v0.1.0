@@ -1,16 +1,39 @@
 using System.Drawing;
+using System.Drawing.Text;
 using System.IO;
 namespace BetweenConCon_ver_0_1_0
 {
     public partial class Form1 : Form
     {
+        private DiffForm? diffForm;
+
+        private List<string> diffFiles =
+            new List<string>();
+
+        private int currentFPS = 10;
+
+        private string currentViewFolder = "";
+        private DiffForm? diffViewer;
+
+        public void ConnectDiffViewer(DiffForm diff)
+        {
+            diffViewer = diff;
+        }
+
         public Form1()
         {
             InitializeComponent();
 
-        }
+            this.Text = "BetweenConCon_v0.2.0 Beta";
 
-        private void button1_Click(object sender, EventArgs e)
+            this.Width = 1280;
+            this.Height = 480;
+
+            timer1.Tick += timer1_Tick;
+
+
+        }
+        public void GenerateSequence()
         {
             string sourceFolder =
                 @"C:\Anime\TestImages\Source";
@@ -109,11 +132,65 @@ namespace BetweenConCon_ver_0_1_0
 
             CreatePlaybackFolder();
 
+            CreateDiffOutput();
+
             MessageBox.Show(
-                $"{generatedCount} 枚生成しました");
+                $"{generatedCount} Created");
         }
 
-        private Bitmap CreateBlendImage(Bitmap bmp1,Bitmap bmp2,double ratio)
+        public void SetFrame(int frame)
+        {
+            currentFrame = frame;
+
+            ShowFrame();
+        }
+
+        public void SetFPS(int fps)
+        {
+            currentFPS = fps;
+
+            timer1.Interval =
+                1000 / fps;
+        }
+
+        public int CurrentFPS
+        {
+            get
+            {
+                return currentFPS;
+            }
+        }
+
+        public int CurrentFrame
+        {
+            get
+            {
+                return currentFrame;
+            }
+        }
+
+
+        public int TotalFrames
+        {
+            get
+            {
+                return imageFiles.Count;
+            }
+        }
+
+        public string CurrentFileName
+        {
+            get
+            {
+                if (imageFiles.Count == 0)
+                    return "";
+
+                return Path.GetFileName(
+                    imageFiles[currentFrame]);
+            }
+        }
+
+        private Bitmap CreateBlendImage(Bitmap bmp1, Bitmap bmp2, double ratio)
         {
             Bitmap result =
                 new Bitmap(
@@ -167,55 +244,13 @@ namespace BetweenConCon_ver_0_1_0
         private int currentFrame = 0;
 
 
-        private void btnLoad_Click(object sender,EventArgs e)
-        {
-            string playbackFolder =
-                @"C:\Anime\TestImages\Playback";
 
-            imageFiles =
-                Directory.GetFiles(
-                    playbackFolder,
-                    "*.png")
-                .OrderBy(f => f)
-                .ToList();
 
-            currentFrame = 0;
 
-            if (imageFiles.Count > 0)
-            {
-                pictureBox1.Image =
-                    new Bitmap(imageFiles[0]);
 
-                MessageBox.Show(
-                    "最初の画像を表示しました");
-            }
 
-            lblFrame.Text =
-                $"Frame : 1 / {imageFiles.Count}";
 
-            MessageBox.Show(
-                $"{imageFiles.Count}枚ロード");
-        }
 
-        private void btnPlay_Click(object sender, EventArgs e)
-        {
-            timer1.Interval = 100;
-
-            timer1.Start();
-
-            //if (imageFiles.Count > 1)
-            //{
-            //    pictureBox1.Image =
-            //        new Bitmap(
-            //            imageFiles[1]);
-            //}
-        }
-
-        private void btnStop_Click(object sender, EventArgs e)
-        {
-            timer1.Stop();
-        }
-        
         private void timer1_Tick(object sender, EventArgs e)
         {
             if (imageFiles.Count == 0)
@@ -238,13 +273,7 @@ namespace BetweenConCon_ver_0_1_0
                 oldImage.Dispose();
             }
 
-            pictureBox1.Image =
-                Image.FromFile(
-                    imageFiles[currentFrame]);
-
-            lblFrame.Text =
-                $"Frame : {currentFrame + 1}/{imageFiles.Count}" +
-                $"  [{Path.GetFileName(imageFiles[currentFrame])}]";
+            ShowFrame();
         }
 
 
@@ -360,6 +389,265 @@ namespace BetweenConCon_ver_0_1_0
                     frameNo.ToString("D4")
                     + ".png"),
                 true);
+        }
+
+        private void trkFrame_Scroll(object sender, EventArgs e)
+        {
+            if (imageFiles.Count == 0)
+                return;
+
+            currentFrame = trkFrame.Value;
+
+            ShowFrame();
+        }
+
+        public void ShowFrame()
+        {
+            if (imageFiles.Count == 0)
+                return;
+
+            pictureBox1.Image =
+                new Bitmap(
+                    imageFiles[currentFrame]);
+
+            lblFrame.Text =
+                $"Frame : {currentFrame + 1}/{imageFiles.Count}"
+                + $" [{Path.GetFileName(imageFiles[currentFrame])}]";
+
+            this.Text =
+                $"Normal Viewer"
+              + $"  Frame:  {currentFrame + 1}/{imageFiles.Count}"
+              + $" << FPS:{currentFPS}>"
+              + $" [{Path.GetFileName(imageFiles[currentFrame])}]";
+
+            lblFrame.Text =
+                $"{currentFrame + 1}/{imageFiles.Count}"
+              + $" [{Path.GetFileName(imageFiles[currentFrame])}]";
+
+            if (diffForm != null &&
+                !diffForm.IsDisposed)
+            {
+                if (currentFrame <
+                    diffFiles.Count)
+                {
+                    diffForm.ShowImage(
+                        diffFiles[currentFrame]);
+                }
+            }
+
+            if (diffViewer != null &&
+                !diffViewer.IsDisposed)
+            {
+                if (currentFrame <
+                    diffFiles.Count)
+                {
+                    diffViewer.ShowImage(
+                        diffFiles[currentFrame]);
+                }
+            }
+        }
+
+
+        public void ShowImage(string fileName)
+        {
+            if (pictureBox1.Image != null)
+            {
+                Image oldImage =
+                    pictureBox1.Image;
+
+                pictureBox1.Image = null;
+
+                oldImage.Dispose();
+            }
+
+            using Image tmp =
+                Image.FromFile(fileName);
+
+            pictureBox1.Image =
+                new Bitmap(tmp);
+        }
+
+        private Bitmap CreateDifferenceImage(Bitmap bmp1, Bitmap bmp2)
+        {
+            Bitmap result =
+                new Bitmap(
+                    bmp1.Width,
+                    bmp1.Height);
+
+            for (int y = 0; y < bmp1.Height; y++)
+            {
+                for (int x = 0; x < bmp1.Width; x++)
+                {
+                    Color c1 = bmp1.GetPixel(x, y);
+                    Color c2 = bmp2.GetPixel(x, y);
+
+                    int diff =
+                        Math.Abs(c1.R - c2.R)
+                      + Math.Abs(c1.G - c2.G)
+                      + Math.Abs(c1.B - c2.B);
+
+                    diff /= 3;
+
+                    if (diff > 20)
+                    {
+                        result.SetPixel(
+                            x,
+                            y,
+                            Color.FromArgb(
+                                255,
+                                Math.Min(diff * 4, 255),
+                                0,
+                                0));
+                    }
+                    else
+                    {
+                        result.SetPixel(
+                            x,
+                            y,
+                            Color.White);
+                    }
+                }
+            }
+            return result;
+        }
+
+        private void CreateDiffOutput()
+        {
+            string playbackFolder =
+                @"C:\Anime\TestImages\Playback";
+
+            string diffFolder =
+                @"C:\Anime\TestImages\Diff_Output";
+
+            Directory.CreateDirectory(
+                diffFolder);
+
+            foreach (string file in
+                Directory.GetFiles(
+                    diffFolder,
+                    "*.png"))
+            {
+                File.Delete(file);
+            }
+
+            string[] playbackFiles =
+                Directory.GetFiles(
+                    playbackFolder,
+                    "*.png");
+
+            Array.Sort(playbackFiles);
+
+            int diffNo = 1;
+
+            for (int i = 0;
+                 i < playbackFiles.Length - 1;
+                 i++)
+            {
+                using Bitmap bmp1 =
+                    new Bitmap(
+                        playbackFiles[i]);
+
+                using Bitmap bmp2 =
+                    new Bitmap(
+                        playbackFiles[i + 1]);
+
+                Bitmap diffImage =
+                    CreateDifferenceImage(
+                        bmp1,
+                        bmp2);
+
+                string outputFile =
+                    Path.Combine(
+                        diffFolder,
+                        diffNo.ToString("D4")
+                        + ".png");
+
+                diffImage.Save(outputFile);
+
+                diffImage.Dispose();
+
+                diffNo++;
+            }
+        }
+
+
+
+        private void Form1_Resize(object sender,EventArgs e)
+        {
+            if (diffForm != null &&
+                !diffForm.IsDisposed)
+            {
+                diffForm.Size =
+                    this.Size;
+            }
+        }
+
+        public void LoadSequence()
+        {
+            string diffFolder =
+                @"C:\Anime\TestImages\Diff_Output";
+
+            currentViewFolder =
+                @"C:\Anime\TestImages\Playback";
+
+
+            imageFiles =
+                Directory.GetFiles(
+                    currentViewFolder,
+                    "*.png")
+                .OrderBy(f => f)
+                .ToList();
+
+            diffFiles =
+                Directory.GetFiles(
+                    diffFolder,
+                    "*.png")
+                .OrderBy(f => f)
+                .ToList();
+
+            currentFrame = 0;
+
+            if (imageFiles.Count > 0)
+            {
+                pictureBox1.Image =
+                    new Bitmap(imageFiles[0]);
+
+                // MessageBox.Show(
+                //     "最初の画像を表示しました");
+            }
+
+
+            lblFrame.Text =
+                $"Frame : 1 / {imageFiles.Count}";
+
+            lblFPS.Text =
+                $"FPS : {cmbFPS.Text}";
+
+            trkFrame.Minimum = 0;
+            trkFrame.Maximum = imageFiles.Count - 1;
+            trkFrame.Value = 0;
+            trkFrame.SmallChange = 1;
+            trkFrame.LargeChange = 1;
+
+            MessageBox.Show(
+                $"Playback:{imageFiles.Count}\n" +
+                $"Diff:{diffFiles.Count}");
+
+            //MessageBox.Show(
+            //    $"{imageFiles.Count}枚ロード");
+
+        }
+
+        public void StartPlayback()
+        {
+            timer1.Start();
+        }
+
+        public void StopPlayback()
+        {
+            timer1.Stop();
+
+            trkFrame.Focus();
         }
 
     }

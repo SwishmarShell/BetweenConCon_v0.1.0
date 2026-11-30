@@ -36,58 +36,60 @@
             btnStop = new Button();
             timer1 = new System.Windows.Forms.Timer(components);
             lblFrame = new Label();
+            lblFPS = new Label();
+            cmbFPS = new ComboBox();
+            trkFrame = new TrackBar();
+            btnOpenDiff = new Button();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)trkFrame).BeginInit();
             SuspendLayout();
             // 
             // BetweenConCon
             // 
-            BetweenConCon.Location = new Point(418, 3);
+            BetweenConCon.Location = new Point(71, 35);
             BetweenConCon.Name = "BetweenConCon";
             BetweenConCon.Size = new Size(234, 63);
             BetweenConCon.TabIndex = 0;
             BetweenConCon.Text = "GenerateConCon";
             BetweenConCon.UseVisualStyleBackColor = true;
-            BetweenConCon.Click += button1_Click;
             // 
             // pictureBox1
             // 
             pictureBox1.BackColor = Color.White;
-            pictureBox1.Location = new Point(12, 12);
+            pictureBox1.Dock = DockStyle.Fill;
+            pictureBox1.Location = new Point(0, 0);
             pictureBox1.Name = "pictureBox1";
-            pictureBox1.Size = new Size(400, 400);
+            pictureBox1.Size = new Size(411, 365);
             pictureBox1.SizeMode = PictureBoxSizeMode.Zoom;
             pictureBox1.TabIndex = 1;
             pictureBox1.TabStop = false;
             // 
             // btnLoad
             // 
-            btnLoad.Location = new Point(460, 72);
+            btnLoad.Location = new Point(113, 104);
             btnLoad.Name = "btnLoad";
             btnLoad.Size = new Size(144, 40);
             btnLoad.TabIndex = 2;
             btnLoad.Text = "Load";
             btnLoad.UseVisualStyleBackColor = true;
-            btnLoad.Click += btnLoad_Click;
             // 
             // btnPlay
             // 
-            btnPlay.Location = new Point(418, 118);
+            btnPlay.Location = new Point(71, 150);
             btnPlay.Name = "btnPlay";
             btnPlay.Size = new Size(144, 43);
             btnPlay.TabIndex = 3;
             btnPlay.Text = "▷ Play";
             btnPlay.UseVisualStyleBackColor = true;
-            btnPlay.Click += btnPlay_Click;
             // 
             // btnStop
             // 
-            btnStop.Location = new Point(568, 118);
+            btnStop.Location = new Point(221, 150);
             btnStop.Name = "btnStop";
             btnStop.Size = new Size(84, 43);
             btnStop.TabIndex = 4;
             btnStop.Text = "□ Stop";
             btnStop.UseVisualStyleBackColor = true;
-            btnStop.Click += btnStop_Click;
             // 
             // timer1
             // 
@@ -95,29 +97,54 @@
             // 
             // lblFrame
             // 
-            lblFrame.AutoSize = true;
-            lblFrame.Location = new Point(418, 164);
+            lblFrame.Location = new Point(0, 0);
             lblFrame.Name = "lblFrame";
-            lblFrame.Size = new Size(52, 15);
-            lblFrame.TabIndex = 5;
-            lblFrame.Text = "Frame : -";
+            lblFrame.Size = new Size(100, 23);
+            lblFrame.TabIndex = 0;
+            // 
+            // lblFPS
+            // 
+            lblFPS.Location = new Point(0, 0);
+            lblFPS.Name = "lblFPS";
+            lblFPS.Size = new Size(100, 23);
+            lblFPS.TabIndex = 0;
+            // 
+            // cmbFPS
+            // 
+            cmbFPS.Location = new Point(0, 0);
+            cmbFPS.Name = "cmbFPS";
+            cmbFPS.Size = new Size(121, 23);
+            cmbFPS.TabIndex = 0;
+            // 
+            // trkFrame
+            // 
+            trkFrame.Location = new Point(0, 0);
+            trkFrame.Name = "trkFrame";
+            trkFrame.Size = new Size(104, 45);
+            trkFrame.TabIndex = 0;
+            // 
+            // btnOpenDiff
+            // 
+            btnOpenDiff.Location = new Point(203, 334);
+            btnOpenDiff.Name = "btnOpenDiff";
+            btnOpenDiff.Size = new Size(75, 23);
+            btnOpenDiff.TabIndex = 11;
+            btnOpenDiff.Text = "Open Diff";
+            btnOpenDiff.UseVisualStyleBackColor = true;
             // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(707, 450);
-            Controls.Add(lblFrame);
-            Controls.Add(btnStop);
-            Controls.Add(btnPlay);
-            Controls.Add(btnLoad);
+            ClientSize = new Size(411, 365);
             Controls.Add(pictureBox1);
-            Controls.Add(BetweenConCon);
             Name = "Form1";
-            Text = "Form1";
+            StartPosition = FormStartPosition.Manual;
+            Text = "BetweenConCon_v0.2.0 Beta";
+            Resize += Form1_Resize;
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
+            ((System.ComponentModel.ISupportInitialize)trkFrame).EndInit();
             ResumeLayout(false);
-            PerformLayout();
         }
 
         #endregion
@@ -129,6 +156,10 @@
         private Button btnStop;
         private System.Windows.Forms.Timer timer1;
         private Label lblFrame;
+        private Label lblFPS;
+        private ComboBox cmbFPS;
+        private TrackBar trkFrame;
+        private Button btnOpenDiff;
     }
 
 }
