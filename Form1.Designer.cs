@@ -1,4 +1,4 @@
-﻿namespace BetweenConCon_ver_0_5_2
+﻿namespace BetweenConCon_ver_0_5_3
 {
     partial class Form1
     {
@@ -140,7 +140,7 @@
             Controls.Add(pictureBox1);
             Name = "Form1";
             StartPosition = FormStartPosition.Manual;
-            Text = "BetweenConCon_v0.2.0 Beta";
+            Text = "BetweenConCon_v0.5.3";
             Resize += Form1_Resize;
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
             ((System.ComponentModel.ISupportInitialize)trkFrame).EndInit();

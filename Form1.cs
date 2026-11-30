@@ -1,7 +1,7 @@
 using System.Drawing;
 using System.Drawing.Text;
 using System.IO;
-namespace BetweenConCon_ver_0_5_2
+namespace BetweenConCon_ver_0_5_3
 {
     public partial class Form1 : Form
     {
@@ -24,13 +24,14 @@ namespace BetweenConCon_ver_0_5_2
         {
             InitializeComponent();
 
-            this.Text = "BetweenConCon_v0.5.2";
+            this.Text = "BetweenConCon_v0.5.3";
 
             this.Width = 1280;
             this.Height = 480;
-
+            this.Text = "Diff Viewer [White¨Blue¨Yellow¨Red]";
             timer1.Tick += timer1_Tick;
 
+    
 
         }
         public void GenerateSequence()
@@ -482,30 +483,37 @@ namespace BetweenConCon_ver_0_5_2
                     Color c2 = bmp2.GetPixel(x, y);
 
                     int diff =
-                        Math.Abs(c1.R - c2.R)
-                      + Math.Abs(c1.G - c2.G)
-                      + Math.Abs(c1.B - c2.B);
+                          Math.Abs(c1.A - c2.A)
+                        + Math.Abs(c1.R - c2.R)
+                        + Math.Abs(c1.G - c2.G)
+                        + Math.Abs(c1.B - c2.B);
 
-                    diff /= 3;
+                    diff /= 4;
 
-                    if (diff > 20)
+                    Color heatColor;
+
+                    if (diff <= 3)
                     {
-                        result.SetPixel(
-                            x,
-                            y,
-                            Color.FromArgb(
-                                255,
-                                Math.Min(diff * 4, 255),
-                                0,
-                                0));
+                        heatColor = Color.White;
+                    }
+                    else if (diff <= 8)
+                    {
+                        heatColor = Color.Blue;
+                    }
+                    else if (diff <= 15)
+                    {
+                        heatColor = Color.Yellow;
                     }
                     else
                     {
+                        heatColor = Color.Red;
+                    }
+
                         result.SetPixel(
                             x,
                             y,
-                            Color.White);
-                    }
+                            heatColor);
+                    
                 }
             }
             return result;

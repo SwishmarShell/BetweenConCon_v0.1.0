@@ -8,12 +8,12 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <Platforms>AnyCPU;x64</Platforms>
-    <Version>0.5.2</Version>
+    <Version>0.5.3</Version>
     <Authors>Swishmar.Shell</Authors>
     <Copyright>Swishmar.Shell</Copyright>
-    <PackageId>BetweenConCon_v0.5.2</PackageId>
-    <Product>BetweenConCon_v0.5.2</Product>
-    <Title>BetweenConCon_v0.5.2</Title>
+    <PackageId>BetweenConCon_v0.5.3</PackageId>
+    <Product>BetweenConCon_v0.5.3</Product>
+    <Title>BetweenConCon_v0.5.3</Title>
   </PropertyGroup>
 
 </Project>
