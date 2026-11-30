@@ -11,6 +11,9 @@
     <Version>0.5.2</Version>
     <Authors>Swishmar.Shell</Authors>
     <Copyright>Swishmar.Shell</Copyright>
+    <PackageId>BetweenConCon_v0.5.2</PackageId>
+    <Product>BetweenConCon_v0.5.2</Product>
+    <Title>BetweenConCon_v0.5.2</Title>
   </PropertyGroup>
 
 </Project>

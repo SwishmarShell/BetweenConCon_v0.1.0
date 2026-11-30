@@ -1,4 +1,4 @@
-﻿namespace BetweenConCon_ver_0_1_0
+﻿namespace BetweenConCon_ver_0_5_2
 {
     partial class Form1
     {
