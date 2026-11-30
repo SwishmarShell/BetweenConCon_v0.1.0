@@ -24,7 +24,7 @@ namespace BetweenConCon_ver_0_1_0
         {
             InitializeComponent();
 
-            this.Text = "BetweenConCon_v0.2.0 Beta";
+            this.Text = "BetweenConCon_v0.5.2";
 
             this.Width = 1280;
             this.Height = 480;

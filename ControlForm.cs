@@ -20,6 +20,9 @@ namespace BetweenConCon_ver_0_1_0
         {
             InitializeComponent();
 
+            this.Text =
+                "BetweenConCon < Controls Panel >";
+            
             this.TopMost = true;
 
             cmbFPS.Items.Add("5");
