@@ -8,7 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace BetweenConCon_ver_0_5_3
+namespace BetweenConCon_ver_0_7_2
 {
     public partial class DiffForm : Form
     {

@@ -1,4 +1,4 @@
-﻿namespace BetweenConCon_ver_0_5_3
+﻿namespace BetweenConCon_ver_0_7_2
 {
     partial class DiffForm
     {

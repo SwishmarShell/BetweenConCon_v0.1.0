@@ -1,7 +1,9 @@
 using System.Drawing;
 using System.Drawing.Text;
 using System.IO;
-namespace BetweenConCon_ver_0_5_3
+using System.Drawing.Drawing2D;
+
+namespace BetweenConCon_ver_0_7_2
 {
     public partial class Form1 : Form
     {
@@ -15,6 +17,20 @@ namespace BetweenConCon_ver_0_5_3
         private string currentViewFolder = "";
         private DiffForm? diffViewer;
 
+        private int prevUpperX = 0;
+        private int prevUpperY = 0;
+
+        private int prevMiddleX = 0;
+        private int prevMiddleY = 0;
+
+        private int prevLowerX = 0;
+        private int prevLowerY = 0;
+        private bool firstFrame = true;
+
+        private int currentMotionFrame = 1;
+
+
+
         public void ConnectDiffViewer(DiffForm diff)
         {
             diffViewer = diff;
@@ -24,7 +40,7 @@ namespace BetweenConCon_ver_0_5_3
         {
             InitializeComponent();
 
-            this.Text = "BetweenConCon_v0.5.3";
+            this.Text = "BetweenConCon_v0.7.2";
 
             this.Width = 1280;
             this.Height = 480;
@@ -132,6 +148,11 @@ namespace BetweenConCon_ver_0_5_3
             }
 
             CreatePlaybackFolder();
+
+            // MotionVecotor.csv Output Initialize
+            MotionVectorLines.Clear();
+            MotionVectorLines.Add(
+                "Frame,Part,X,Y,DeltaX,DeltaY,Direction,Angle,Length,MaxDiff");
 
             CreateDiffOutput();
 
@@ -243,12 +264,6 @@ namespace BetweenConCon_ver_0_5_3
             new List<string>();
 
         private int currentFrame = 0;
-
-
-
-
-
-
 
 
 
@@ -468,8 +483,55 @@ namespace BetweenConCon_ver_0_5_3
                 new Bitmap(tmp);
         }
 
+        private string GetDirection(int dx,int dy)
+        {
+            if (dx == 0 && dy == 0)
+                return "Stop";
+
+            if (dx > 0 && dy < 0)
+                return "UR";
+
+            if (dx > 0 && dy > 0)
+                return "DR";
+
+            if (dx < 0 && dy < 0)
+                return "UL";
+
+            if (dx < 0 && dy > 0)
+                return "DL";
+
+            if (dx > 0)
+                return "R";
+
+            if (dx < 0)
+                return "L";
+
+            if (dy > 0)
+                return "D";
+
+            if (dy < 0)
+                return "U";
+
+            return "?";
+        }
+
         private Bitmap CreateDifferenceImage(Bitmap bmp1, Bitmap bmp2)
         {
+            long upperSumX = 0;
+            long upperSumY = 0;
+            int upperCount = 0;
+
+            long middleSumX = 0;
+            long middleSumY = 0;
+            int middleCount = 0;
+
+            long lowerSumX = 0;
+            long lowerSumY = 0;
+            int lowerCount = 0;
+
+          //  int count = 0;
+            int maxDiff = 0;
+
             Bitmap result =
                 new Bitmap(
                     bmp1.Width,
@@ -482,6 +544,7 @@ namespace BetweenConCon_ver_0_5_3
                     Color c1 = bmp1.GetPixel(x, y);
                     Color c2 = bmp2.GetPixel(x, y);
 
+                    // Difference Calculation -> diff /= 4; Y
                     int diff =
                           Math.Abs(c1.A - c2.A)
                         + Math.Abs(c1.R - c2.R)
@@ -489,6 +552,40 @@ namespace BetweenConCon_ver_0_5_3
                         + Math.Abs(c1.B - c2.B);
 
                     diff /= 4;
+
+                    // Aggregate Diff > 8
+                    if (diff > maxDiff)
+                    {
+                        maxDiff = diff;
+                    }
+
+                    if (diff > 8)
+                    {
+                        int upperLimit =
+                            bmp1.Height / 3;
+
+                        int lowerLimit =
+                            bmp1.Height * 2 / 3;
+
+                        if (y < upperLimit)
+                        {
+                            upperSumX += x;
+                            upperSumY += y;
+                            upperCount++;
+                        }
+                        else if (y < lowerLimit)
+                        {
+                            middleSumX += x;
+                            middleSumY += y;
+                            middleCount++;
+                        }
+                        else
+                        {
+                            lowerSumX += x;
+                            lowerSumY += y;
+                            lowerCount++;
+                        }
+                    }
 
                     Color heatColor;
 
@@ -516,8 +613,395 @@ namespace BetweenConCon_ver_0_5_3
                     
                 }
             }
+            // Three levels in the vertical direction of Gravity Calculation
+            int upperX = 0;
+            int upperY = 0;
+
+            int middleX = 0;
+            int middleY = 0;
+
+            int lowerX = 0;
+            int lowerY = 0;
+
+
+            if (upperCount > 0)
+            {
+                upperX =
+                    (int)(upperSumX / upperCount);
+
+                upperY =
+                    (int)(upperSumY / upperCount);
+            }
+
+            if (middleCount > 0)
+            {
+                middleX =
+                    (int)(middleSumX / middleCount);
+                middleY =
+                    (int)(middleSumY / middleCount);
+            }
+
+            if (lowerCount > 0)
+                {
+                lowerX =
+                    (int)(lowerSumX / lowerCount);
+                lowerY =
+                    (int)(lowerSumY / lowerCount);
+            }
+
+            // Surveying of coordinates in the direction of movement("delta"Calulatior)
+            int deltaUpperX = 0;
+            int deltaUpperY = 0;
+
+            int deltaMiddleX = 0;
+            int deltaMiddleY = 0;
+
+            int deltaLowerX = 0;
+            int deltaLowerY = 0;
+
+            if (!firstFrame)
+            {
+                deltaUpperX =
+                    upperX - prevUpperX;
+
+                deltaUpperY =
+                    upperY - prevUpperY;
+
+                deltaMiddleX =
+                    middleX - prevMiddleX;
+
+                deltaMiddleY =
+                    middleY - prevMiddleY;
+
+                deltaLowerX =
+                    lowerX - prevLowerX;
+
+                deltaLowerY =
+                    lowerY - prevLowerY;
+            }
+            firstFrame = false;
+
+
+            double upperLength =
+                Math.Sqrt(
+                    deltaUpperX * deltaUpperX +
+                    deltaUpperY * deltaUpperY);
+
+            double middleLength =
+                Math.Sqrt(
+                    deltaMiddleX * deltaMiddleX +
+                    deltaMiddleY * deltaMiddleY);
+
+            double lowerLength =
+                Math.Sqrt(
+                    deltaLowerX * deltaLowerX +
+                    deltaLowerY * deltaLowerY);
+
+
+
+            double angleUpper = 0.0;
+
+            double angleMiddle = 0.0;
+
+            double angleLower = 0.0;
+
+            if (!firstFrame)
+            {
+                angleUpper =
+                    Math.Atan2(
+                        deltaUpperY,
+                        deltaUpperX)
+                    * 180.0
+                    / Math.PI;
+
+                angleMiddle =
+                    Math.Atan2(
+                        deltaMiddleY,
+                        deltaMiddleX)
+                    * 180.0
+                    / Math.PI;
+
+                angleLower =
+                    Math.Atan2(
+                        deltaLowerY,
+                        deltaLowerX)
+                    * 180.0
+                    / Math.PI;
+            }
+
+            // Direction Calculation
+            string upperDir =
+                GetDirection(
+                    deltaUpperX,
+                    deltaUpperY);
+
+            string middleDir =
+                GetDirection(
+                    deltaMiddleX,
+                    deltaMiddleY);
+
+            string lowerDir =
+                GetDirection(
+                    deltaLowerX,
+                    deltaLowerY);
+
+            // Activ part
+            string activePart ="Upper";
+
+            double activeLength =
+                upperLength;
+
+            if (middleLength > activeLength)
+            {
+                activePart = "Middle";
+                activeLength = middleLength;
+            }
+
+            if (lowerLength > activeLength)
+            {
+                activePart = "Lower";
+                activeLength = lowerLength;
+            }
+
+            // Angle Calculation
+           double upperAngle =
+                Math.Atan2(
+                    deltaUpperY,
+                    deltaUpperX) * 180 / Math.PI;
+
+            double middleAngle =
+                Math.Atan2(
+                    deltaMiddleY,
+                    deltaMiddleX) * 180 / Math.PI;
+            
+            double lowerAngle =
+                Math.Atan2(
+                    deltaLowerY,
+                    deltaLowerX) * 180 / Math.PI;
+
+            // Graphics "+" mark
+            using (Graphics g = Graphics.FromImage(result))
+            {                
+                if (prevUpperX != 0)
+                {
+                    using (Pen upperPen =
+                           new Pen(Color.Cyan, 2))
+
+                    {
+                        int upperEndX =
+                            upperX - deltaUpperX / 4;
+
+                        int upperEndY =
+                            upperY - deltaUpperY / 4;
+
+                        upperPen.EndCap =
+                            LineCap.ArrowAnchor;
+
+                        g.DrawLine(
+                            upperPen,
+                            prevUpperX,
+                            prevUpperY,
+                            upperEndX,
+                            upperEndY);
+                    }
+                }
+
+                g.DrawLine(
+                    Pens.Blue,
+                    upperX - 10,
+                    upperY,
+                    upperX + 10,
+                    upperY);
+
+                g.DrawLine(
+                    Pens.Blue,
+                    upperX,
+                    upperY -10,
+                    upperX,
+                    upperY + 10);
+
+                if (prevMiddleX != 0)
+                {
+                    using (Pen middlePen =
+                           new Pen(Color.Lime, 2))
+                    {
+                        int middleEndX =
+                            middleX - deltaMiddleX / 4;
+
+                        int middleEndY =
+                            middleY - deltaMiddleY / 4;
+
+                        middlePen.EndCap =
+                            LineCap.ArrowAnchor;
+
+                        g.DrawLine(
+                            middlePen,
+                            prevMiddleX,
+                            prevMiddleY,
+                            middleEndX,
+                            middleEndY);
+                    }
+                }
+
+                g.DrawLine(
+                    Pens.Green,
+                    middleX - 10,
+                    middleY,
+                    middleX + 10,
+                    middleY);
+
+                g.DrawLine(
+                    Pens.Green,
+                    middleX,
+                    middleY - 10,
+                    middleX,
+                    middleY + 10);
+
+                if (prevLowerX != 0)
+                {
+                    using (Pen lowerPen =
+                           new Pen(Color.Magenta, 2))
+                    {
+                        int lowerEndX =
+                            lowerX - deltaLowerX / 4;
+
+                        int lowerEndY =
+                            lowerY - deltaLowerY / 4;
+
+                        lowerPen.EndCap =
+                            LineCap.ArrowAnchor;
+
+                        g.DrawLine(
+                            lowerPen,
+                            prevLowerX,
+                            prevLowerY,
+                            lowerEndX,
+                            lowerEndY);
+                    }
+                }
+
+                g.DrawLine(
+                    Pens.Red,
+                    lowerX - 10,
+                    lowerY,
+                    lowerX + 10,
+                    lowerY);
+
+                g.DrawLine(
+                    Pens.Red,
+                    lowerX,
+                    lowerY - 10,
+                    lowerX,
+                    lowerY + 10);
+
+            }
+
+                // Outbut rogs
+                System.Diagnostics.Debug.WriteLine(
+                $"Upper=({upperX},{upperY}) " +
+                $"ƒ¢({deltaUpperX},{deltaUpperY}) " +
+                $"{upperDir} " +
+                $"angle={angleUpper:F1} " +
+                $"L={upperLength:F1}  " +
+
+                $"Middle=({middleX},{middleY}) " +
+                $"ƒ¢({deltaMiddleX},{deltaMiddleY}) " +
+                $"{middleDir} " +
+                $"angle={angleMiddle:F1} " +
+                $"L={middleLength:F1}  " +
+
+                $"Lower=({lowerX},{lowerY}) " +
+                $"ƒ¢({deltaLowerX},{deltaLowerY}) " +
+                $"{lowerDir} " +
+                $"angle={angleLower:F1} " +
+                $"L={lowerLength:F1}  " +
+
+                $"Active={activePart} " +
+                $"MaxDiff={maxDiff}");
+
+            string logLine =
+                $"Upper=({upperX},{upperY}) " +
+                $"ƒ¢({deltaUpperX},{deltaUpperY}) " +
+                $"{upperDir} " +
+                $"angle={angleUpper:F1} " +
+                $"L={upperLength:F1}  " +
+
+                $"Middle=({middleX},{middleY}) " +
+                $"ƒ¢({deltaMiddleX},{deltaMiddleY}) " +
+                $"{middleDir} " +
+                $"angle={angleMiddle:F1} " +
+                $"L={middleLength:F1}  " +
+
+                $"Lower=({lowerX},{lowerY}) " +
+                $"ƒ¢({deltaLowerX},{deltaLowerY}) " +
+                $"{lowerDir} " +
+                $"angle={angleLower:F1} " +
+                $"L={lowerLength:F1}  " +
+
+                $"Active={activePart} " +
+                $"MaxDiff={maxDiff}";
+
+            DiffLogLines.Add(logLine);
+
+            prevUpperX = upperX;
+            prevUpperY = upperY;
+
+            prevMiddleX = middleX;
+            prevMiddleY = middleY;
+
+            prevLowerX = lowerX;
+            prevLowerY = lowerY;
+
+            MotionVectorLines.Add(
+                $"{currentMotionFrame}," +
+                $"Upper," +
+                $"{upperX}," +
+                $"{upperY}," +
+                $"{deltaUpperX}," +
+                $"{deltaUpperY}," +
+                $"{upperDir}," +
+                $"{angleUpper:F1}," +
+                $"{upperLength:F1}," +
+                $"{maxDiff}");
+
+            MotionVectorLines.Add(
+                $"{currentMotionFrame}," +
+                $"Middle," +
+                $"{middleX}," +
+                $"{middleY}," +
+                $"{deltaMiddleX}," +
+                $"{deltaMiddleY}," +
+                $"{middleDir}," +
+                $"{angleMiddle:F1}," +
+                $"{middleLength:F1}," +
+                $"{maxDiff}");
+
+            MotionVectorLines.Add(
+                $"{currentMotionFrame}," +
+                $"Lower," +
+                $"{lowerX}," +
+                $"{lowerY}," +
+                $"{deltaLowerX}," +
+                $"{deltaLowerY}," +
+                $"{lowerDir}," +
+                $"{angleLower:F1}," +
+                $"{lowerLength:F1}," +
+                $"{maxDiff}");
+
+            currentMotionFrame++;
+
             return result;
+            
         }
+
+        // Of Logs Exists only in MEMORY
+        public List<string> DiffLogLines =
+                new List<string>();
+
+        // MotionVector.csv Output Exists only in MEMORY
+        public List<string> MotionVectorLines =
+                new List<string>();
+
 
         private void CreateDiffOutput()
         {
@@ -526,6 +1010,8 @@ namespace BetweenConCon_ver_0_5_3
 
             string diffFolder =
                 @"C:\Anime\TestImages\Diff_Output";
+
+            currentMotionFrame = 1;
 
             Directory.CreateDirectory(
                 diffFolder);

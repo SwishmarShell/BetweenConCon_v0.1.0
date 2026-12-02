@@ -1,4 +1,4 @@
-﻿namespace BetweenConCon_ver_0_5_3
+﻿namespace BetweenConCon_ver_0_7_2
 {
     partial class ControlForm
     {
@@ -30,6 +30,9 @@
         {
             components = new System.ComponentModel.Container();
             Control1 = new GroupBox();
+            btnLoadCSV = new Button();
+            btnExportCSV = new Button();
+            btnOpenLog = new Button();
             BetweenConCon = new Button();
             btnOpenDiff = new Button();
             btnLoad = new Button();
@@ -40,12 +43,17 @@
             lblFrame = new Label();
             lblFPS = new Label();
             timerStatus = new System.Windows.Forms.Timer(components);
+            ExportMotionCSV = new Button();
             Control1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)trkFrame).BeginInit();
             SuspendLayout();
             // 
             // Control1
             // 
+            Control1.Controls.Add(ExportMotionCSV);
+            Control1.Controls.Add(btnLoadCSV);
+            Control1.Controls.Add(btnExportCSV);
+            Control1.Controls.Add(btnOpenLog);
             Control1.Controls.Add(BetweenConCon);
             Control1.Controls.Add(btnOpenDiff);
             Control1.Controls.Add(btnLoad);
@@ -61,6 +69,42 @@
             Control1.TabIndex = 13;
             Control1.TabStop = false;
             Control1.Text = "BetweenConCon [ Controls Panel ]";
+            // 
+            // btnLoadCSV
+            // 
+            btnLoadCSV.BackColor = SystemColors.ControlDark;
+            btnLoadCSV.ForeColor = SystemColors.ButtonHighlight;
+            btnLoadCSV.Location = new Point(301, 109);
+            btnLoadCSV.Name = "btnLoadCSV";
+            btnLoadCSV.Size = new Size(72, 23);
+            btnLoadCSV.TabIndex = 14;
+            btnLoadCSV.Text = "Load CSV";
+            btnLoadCSV.UseVisualStyleBackColor = false;
+            btnLoadCSV.Click += btnLoadCSV_Click;
+            // 
+            // btnExportCSV
+            // 
+            btnExportCSV.BackColor = SystemColors.ControlDarkDark;
+            btnExportCSV.ForeColor = SystemColors.ButtonHighlight;
+            btnExportCSV.Location = new Point(301, 138);
+            btnExportCSV.Name = "btnExportCSV";
+            btnExportCSV.Size = new Size(72, 23);
+            btnExportCSV.TabIndex = 13;
+            btnExportCSV.Text = "Export CSV";
+            btnExportCSV.UseVisualStyleBackColor = false;
+            btnExportCSV.Click += btnExportCSV_Click;
+            // 
+            // btnOpenLog
+            // 
+            btnOpenLog.BackColor = SystemColors.ControlDark;
+            btnOpenLog.ForeColor = SystemColors.ButtonHighlight;
+            btnOpenLog.Location = new Point(301, 80);
+            btnOpenLog.Name = "btnOpenLog";
+            btnOpenLog.Size = new Size(72, 23);
+            btnOpenLog.TabIndex = 12;
+            btnOpenLog.Text = "Open Log";
+            btnOpenLog.UseVisualStyleBackColor = false;
+            btnOpenLog.Click += btnOpenLog_Click;
             // 
             // BetweenConCon
             // 
@@ -166,6 +210,18 @@
             // 
             timerStatus.Tick += timerStatus_Tick;
             // 
+            // ExportMotionCSV
+            // 
+            ExportMotionCSV.BackColor = SystemColors.ActiveCaption;
+            ExportMotionCSV.ForeColor = SystemColors.ButtonHighlight;
+            ExportMotionCSV.Location = new Point(240, 91);
+            ExportMotionCSV.Name = "ExportMotionCSV";
+            ExportMotionCSV.Size = new Size(55, 70);
+            ExportMotionCSV.TabIndex = 15;
+            ExportMotionCSV.Text = "Export Motion CSV";
+            ExportMotionCSV.UseVisualStyleBackColor = false;
+            ExportMotionCSV.Click += btnExportMotionCSV_Click;
+            // 
             // ControlForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -195,5 +251,9 @@
         private Label lblFrame;
         private Label lblFPS;
         private System.Windows.Forms.Timer timerStatus;
+        private Button btnOpenLog;
+        private Button btnExportCSV;
+        private Button btnLoadCSV;
+        private Button ExportMotionCSV;
     }
 }

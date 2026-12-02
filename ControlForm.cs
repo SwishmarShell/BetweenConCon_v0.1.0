@@ -1,4 +1,5 @@
-﻿using System;
+﻿using BetweenConCon_ver_0_1_0;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -8,13 +9,14 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace BetweenConCon_ver_0_5_3
+namespace BetweenConCon_ver_0_7_2
 {
 
     public partial class ControlForm : Form
     {
         private Form1? normalViewer;
         private DiffForm? diffViewer;
+        private LogForm? logForm;
 
         public ControlForm()
         {
@@ -99,6 +101,166 @@ namespace BetweenConCon_ver_0_5_3
                 btnOpenDiff.Text =
                     "Show Diff";
             }
+        }
+
+        private void UpdateLogButtonState()
+        {
+            if (logForm != null &&
+                !logForm.IsDisposed &&
+                logForm.Visible)
+            {
+                btnOpenLog.Text =
+                    "Close Log";
+            }
+            else
+            {
+                btnOpenLog.Text =
+                    "Open Log";
+            }
+        }
+
+        private void btnOpenLog_Click(object sender,EventArgs e)
+        {
+            if (logForm != null &&
+                !logForm.IsDisposed &&
+                logForm.Visible)
+            {
+                logForm.Close();
+                UpdateLogButtonState();
+
+                return;
+            }
+
+            if (normalViewer == null)
+                return;
+
+            if (normalViewer.DiffLogLines.Count == 0)
+            {
+                MessageBox.Show(
+                    "There are no logs.\n" +
+                    "Please execute 'GenerateConCon' or 'Load CSV'.\n" +
+                    "ログがありません。Load CSV を実行してください。");
+
+                return;
+            }                       
+
+            if (logForm == null ||
+                logForm.IsDisposed)
+            {
+                logForm =
+                    new LogForm();
+
+                logForm.FormClosed +=
+                    (s, args) =>
+                    {
+                        UpdateLogButtonState();
+                    };
+            }
+
+            logForm.ClearLog();
+
+            foreach (var line in normalViewer.DiffLogLines)
+                {
+                    logForm.AddLog(line);
+                }
+
+            logForm.Show();
+            UpdateLogButtonState();
+        }
+
+        private void btnLoadCSV_Click(object sender,EventArgs e)
+        {
+            string csvPath =
+                @"C:\Anime\TestImages\Diff_Output\DiffLog.csv";
+
+            if (!File.Exists(csvPath))
+            {
+                MessageBox.Show(
+                    "DiffLog.csv cannot be found.\n" +
+                    "DiffLog.csv が見つかりません");
+                return;
+            }
+
+            if (logForm == null ||
+                logForm.IsDisposed)
+            {
+                logForm =
+                    new LogForm();
+
+                logForm.Show();
+                UpdateLogButtonState();
+
+                MessageBox.Show(
+                    "DiffLog.CVS file Loaded.\n" +
+                    "DiffLog.CVS ファイルを読み込みました。");
+            }
+
+            logForm.ClearLog();
+
+            string[] lines =
+                File.ReadAllLines(csvPath);
+
+                normalViewer.DiffLogLines.Clear();
+
+            foreach (string line in lines)
+            {
+                normalViewer.DiffLogLines.Add(line);
+
+                logForm.AddLog(line);
+            }
+
+        }
+
+        
+        private void btnExportCSV_Click(object sender,EventArgs e)
+        {
+            if (normalViewer == null)
+                return;
+
+            string path =
+                @"C:\Anime\TestImages\Diff_Output\DiffLog.csv";
+
+            if (File.Exists(path))
+            {
+                DialogResult result =
+                    MessageBox.Show(
+                        "Do you want to overwrite the existing CSV?\n" +
+                        "CSVファイルを上書きしますか？",
+                        "CSV Export",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Question);
+
+                if (result == DialogResult.No)
+                {
+                    return;
+                }
+            }
+
+            File.WriteAllLines(
+                path,
+                normalViewer.DiffLogLines);
+
+            MessageBox.Show(
+                "DiffLog.csv を保存しました");
+        }
+
+        private void btnExportMotionCSV_Click(object sender,EventArgs e)
+        {
+            if (normalViewer == null)
+                return;
+
+            string path =
+                @"C:\Anime\TestImages\Motion_Output\MotionVector.csv";
+
+            Directory.CreateDirectory(
+                @"C:\Anime\TestImages\Motion_Output");
+
+            File.WriteAllLines(
+                path,
+                normalViewer.MotionVectorLines);
+
+            MessageBox.Show(
+                "MotionVector.csv Export Complete.");
         }
 
         private void UpdateStatus()
