@@ -8,13 +8,18 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <Platforms>AnyCPU;x64</Platforms>
-    <Version>0.7.2</Version>
+    <Version>0.8.0</Version>
     <Authors>Swishmar.Shell</Authors>
     <Copyright>Swishmar.Shell</Copyright>
-    <PackageId>BetweenConCon_v0.7.2</PackageId>
-    <Product>BetweenConCon_v0.7.2</Product>
-    <Title>BetweenConCon_v0.7.2</Title>
+    <PackageId>BetweenConCon_v0.8.0 Alpha</PackageId>
+    <Product>BetweenConCon_v0.8.0 Alpha</Product>
+    <Title>BetweenConCon_v0.8.0 Alpha</Title>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="OpenCvSharp4" Version="4.14.0.20261127" />
+    <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.14.0.20261127" />
+  </ItemGroup>
 
   <ItemGroup>
     <Compile Update="Properties\Resources.Designer.cs">

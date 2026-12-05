@@ -1,4 +1,4 @@
-﻿namespace BetweenConCon_ver_0_7_2
+﻿namespace BetweenConCon_ver_0_8_0_Alpha
 {
     partial class Form1
     {
@@ -40,6 +40,9 @@
             cmbFPS = new ComboBox();
             trkFrame = new TrackBar();
             btnOpenDiff = new Button();
+            OpenCVTest = new Button();
+            OpticalFlowTest = new Button();
+            GenerateInbetween = new Button();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             ((System.ComponentModel.ISupportInitialize)trkFrame).BeginInit();
             SuspendLayout();
@@ -132,15 +135,48 @@
             btnOpenDiff.Text = "Open Diff";
             btnOpenDiff.UseVisualStyleBackColor = true;
             // 
+            // OpenCVTest
+            // 
+            OpenCVTest.Location = new Point(0, 0);
+            OpenCVTest.Name = "OpenCVTest";
+            OpenCVTest.Size = new Size(114, 39);
+            OpenCVTest.TabIndex = 2;
+            OpenCVTest.Text = "OpenCV Test";
+            OpenCVTest.UseVisualStyleBackColor = true;
+            OpenCVTest.Click += btnOpenCVTest_Click;
+            // 
+            // OpticalFlowTest
+            // 
+            OpticalFlowTest.Location = new Point(120, 0);
+            OpticalFlowTest.Name = "OpticalFlowTest";
+            OpticalFlowTest.Size = new Size(103, 39);
+            OpticalFlowTest.TabIndex = 3;
+            OpticalFlowTest.Text = "Optical Flow Test";
+            OpticalFlowTest.UseVisualStyleBackColor = true;
+            OpticalFlowTest.Click += btnOpticalFlowTest_Click;
+            // 
+            // GenerateInbetween
+            // 
+            GenerateInbetween.Location = new Point(0, 45);
+            GenerateInbetween.Name = "GenerateInbetween";
+            GenerateInbetween.Size = new Size(114, 41);
+            GenerateInbetween.TabIndex = 5;
+            GenerateInbetween.Text = "Generate Inbetween";
+            GenerateInbetween.UseVisualStyleBackColor = true;
+            GenerateInbetween.Click += btnGenerateInbetween_Click;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(411, 365);
+            Controls.Add(GenerateInbetween);
+            Controls.Add(OpticalFlowTest);
+            Controls.Add(OpenCVTest);
             Controls.Add(pictureBox1);
             Name = "Form1";
             StartPosition = FormStartPosition.Manual;
-            Text = "BetweenConCon_v0.5.3";
+            Text = "BetweenConCon_v0.8.0 Alpha";
             Resize += Form1_Resize;
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
             ((System.ComponentModel.ISupportInitialize)trkFrame).EndInit();
@@ -160,6 +196,9 @@
         private ComboBox cmbFPS;
         private TrackBar trkFrame;
         private Button btnOpenDiff;
+        private Button OpenCVTest;
+        private Button OpticalFlowTest;
+        private Button GenerateInbetween;
     }
 
 }

@@ -1,4 +1,4 @@
-namespace BetweenConCon_ver_0_7_2
+namespace BetweenConCon_ver_0_8_0_Alpha
 {
     internal static class Program
     {

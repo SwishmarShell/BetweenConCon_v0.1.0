@@ -1,9 +1,12 @@
+using OpenCvSharp;
+using System.Diagnostics;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.IO;
-using System.Drawing.Drawing2D;
+using System.Reflection;
 
-namespace BetweenConCon_ver_0_7_2
+namespace BetweenConCon_ver_0_8_0_Alpha
 {
     public partial class Form1 : Form
     {
@@ -29,7 +32,743 @@ namespace BetweenConCon_ver_0_7_2
 
         private int currentMotionFrame = 1;
 
+        // Tests
+        private void btnOpenCVTest_Click(object sender,EventArgs e)
+        {
+            Mat img1 =
+                Cv2.ImRead(
+                @"C:\Anime\TestImages\Source\W01_001.png");
 
+            Mat img2 =
+                Cv2.ImRead(
+                @"C:\Anime\TestImages\Source\W02_001.png");
+
+            Mat gray1 =
+                new Mat();
+
+            Mat gray2 =
+                new Mat();
+
+            Cv2.CvtColor(
+                img1,
+                gray1,
+                ColorConversionCodes.BGR2GRAY);
+
+            Cv2.CvtColor(
+                img2,
+                gray2,
+                ColorConversionCodes.BGR2GRAY);
+
+            Mat diff =
+                new Mat();
+
+            Cv2.Absdiff(
+                gray1,
+                gray2,
+                diff);
+
+            Mat amplified =
+                new Mat();
+
+            diff.ConvertTo(
+                amplified,
+                MatType.CV_8U,
+                10.0);
+
+            string openCvFolder =
+                @"C:\Anime\TestImages\OpenCV_Output";
+            string outputFile =
+                Path.Combine(openCvFolder, "OpenCV_Diff.png");
+
+            Cv2.ImWrite(
+                outputFile,
+                amplified);
+
+                MessageBox.Show(
+                "OpenCV_Diff.png generated.");
+        }
+        // Tests2
+        private void btnOpticalFlowTest_Click(object sender, EventArgs e)
+        {
+            Mat img1 =
+                Cv2.ImRead(
+                @"C:\Anime\TestImages\Source\W02_001.png",
+                ImreadModes.Grayscale);
+
+            Mat img2 =
+                Cv2.ImRead(
+                @"C:\Anime\TestImages\Source\W03_001.png",
+                ImreadModes.Grayscale);
+
+            Mat flow =
+                new Mat();
+
+            Cv2.CalcOpticalFlowFarneback(
+                img1,
+                img2,
+                flow,
+                0.5,
+                3,
+                15,
+                3,
+                5,
+                1.2,
+                0);
+
+            Mat flowView =
+                new Mat();
+
+            Cv2.CvtColor(
+                img1,
+                flowView,
+                ColorConversionCodes.GRAY2BGR);
+
+            for (int y = 0;
+                y < flow.Rows;
+                y += 20)
+            {
+                for (int x = 0;
+                     x < flow.Cols;
+                     x += 20)
+                {
+                    Vec2f vec =
+                        flow.At<Vec2f>(
+                            y,
+                            x);
+
+                    OpenCvSharp.Point p1 =
+                        new OpenCvSharp.Point(
+                                x,
+                                y);
+
+                    OpenCvSharp.Point p2 =
+                        new OpenCvSharp.Point(
+                            (int)(x + vec.Item0 * 10),
+                            (int)(y + vec.Item1 * 10));
+                    Cv2.ArrowedLine(
+                        flowView,
+                        p1,
+                        p2,
+                        Scalar.Red,
+                        1);
+                }
+            }
+
+            string openCvFolder =
+                @"C:\Anime\TestImages\OpenCV_Output";
+
+            Directory.CreateDirectory(openCvFolder);
+
+            string outputPath =
+                Path.Combine(openCvFolder,"FlowField.png");
+                        
+
+            Cv2.ImWrite(
+                outputPath,
+                flowView);
+
+            MessageBox.Show(
+                "FlowField.png generated.");
+
+
+            var upper =
+                GetAverageFlowAroundPoint(
+                    flow,
+                    211,
+                    253,
+                    30);
+
+            var middle =
+                GetAverageFlowAroundPoint(
+                    flow,
+                    239,
+                    581,
+                    30);
+
+            var lower =
+                GetAverageFlowAroundPoint(
+                    flow,
+                    228,
+                    880,
+                    30);
+
+            double upperLength =
+                Math.Sqrt(
+                    upper.dx * upper.dx +
+                    upper.dy * upper.dy);
+
+            double middleLength =
+                Math.Sqrt(
+                    middle.dx * middle.dx +
+                    middle.dy * middle.dy);
+
+            double lowerLength =
+                Math.Sqrt(
+                    lower.dx * lower.dx +
+                    lower.dy * lower.dy);
+
+            
+
+            MessageBox.Show(
+
+                $"Upper\n" +
+                $"dx={upper.dx:F2}\n" +
+                $"dy={upper.dy:F2}\n\n" +
+
+                $"Middle\n" +
+                $"dx={middle.dx:F2}\n" +
+                $"dy={middle.dy:F2}\n\n" +
+
+                $"Lower\n" +
+                $"dx={lower.dx:F2}\n" +
+                $"dy={lower.dy:F2}");
+
+
+
+
+            // OpenCVFlow.csv Output Initialize
+            double upperAngle =
+                 Math.Atan2(
+                    upper.dy,
+                    upper.dx)
+                * 180.0
+                / Math.PI;
+
+            double middleAngle =
+                Math.Atan2(
+                    middle.dy,
+                    middle.dx)
+                * 180.0
+                / Math.PI;
+
+            double lowerAngle =
+                Math.Atan2(
+                    lower.dy,
+                    lower.dx)
+                * 180.0
+                / Math.PI;
+
+            string upperDirection =
+                GetFlowDirection(
+                    upper.dx,
+                    upper.dy);
+
+            string middleDirection =
+                GetFlowDirection(
+                    middle.dx,
+                    middle.dy);
+
+            string lowerDirection =
+                GetFlowDirection(
+                    lower.dx,
+                    lower.dy);
+
+            List<string> openCvFlowLines =
+                new List<string>();
+
+            openCvFlowLines.Add(
+                "Frame,Part,FlowDx,FlowDy,Direction,Angle,Length");
+
+            openCvFlowLines.Add(
+                $"5,Upper," +
+                $"{upper.dx:F2}," +
+                $"{upper.dy:F2}," +
+                $"{upperDirection}," +
+                $"{upperAngle:F1}," +
+                $"{upperLength:F1}");
+
+            openCvFlowLines.Add(
+                $"5,Middle," +
+                $"{middle.dx:F2}," +
+                $"{middle.dy:F2}," +
+                $"{middleDirection}," +
+                $"{middleAngle:F1}," +
+                $"{middleLength:F1}");
+
+            openCvFlowLines.Add(
+                $"5,Lower," +
+                $"{lower.dx:F2}," +
+                $"{lower.dy:F2}," +
+                $"{lowerDirection}," +
+                $"{lowerAngle:F1}," +
+                $"{lowerLength:F1}");
+
+            File.WriteAllLines(
+                Path.Combine(
+                    openCvFolder,
+                    "OpenCVFlow.csv"),
+                openCvFlowLines);
+
+            MessageBox.Show(
+                "OpenCVFlow.csv generated.");
+
+
+        }
+
+
+        // Function 2
+        private (float dx, float dy)
+            GetAverageFlowAroundPoint(
+            Mat flow,
+            int centerX,
+            int centerY,
+            int radius)
+        {
+            float sumDx = 0;
+            float sumDy = 0;
+
+            int count = 0;
+
+            int startX =
+                Math.Max(0,
+                    centerX - radius);
+
+            int endX =
+                Math.Min(
+                    flow.Cols - 1,
+                    centerX + radius);
+
+            int startY =
+                Math.Max(0,
+                    centerY - radius);
+
+            int endY =
+                Math.Min(
+                    flow.Rows - 1,
+                    centerY + radius);
+            for (int y = startY;
+                     y <= endY;
+                     y++)
+            {
+                for (int x = startX;
+                     x <= endX;
+                     x++)
+                {
+                    Vec2f vec =
+                        flow.At<Vec2f>(
+                            y,
+                            x);
+
+                    double length =
+                        Math.Sqrt(
+                            vec.Item0 * vec.Item0 +
+                            vec.Item1 * vec.Item1);
+
+                    if (length < 1.0)
+                        continue;
+
+                    sumDx += vec.Item0;
+                    sumDy += vec.Item1;
+
+                    count++;
+                }
+            }
+            if (count == 0)
+            {
+                return (0, 0);
+            }
+
+            return (
+                sumDx / count,
+                sumDy / count);
+        }
+
+        // OpenCV float
+        private string GetFlowDirection(float dx, float dy)
+        {
+            if (Math.Abs(dx) < 0.01 &&
+                Math.Abs(dy) < 0.01)
+                return "Stop";
+
+            if (dx > 0 && dy < 0)
+                return "UR";
+
+            if (dx > 0 && dy > 0)
+                return "DR";
+
+            if (dx < 0 && dy < 0)
+                return "UL";
+
+            if (dx < 0 && dy > 0)
+                return "DL";
+
+            if (dx > 0)
+                return "R";
+
+            if (dx < 0)
+                return "L";
+
+            if (dy > 0)
+                return "D";
+
+            return "U";
+        }
+
+
+        private void btnCompareMotionCSV_Click(object reader, EventArgs e)
+        {
+            string motionFile =
+                @"C:\Anime\TestImages\Motion_Output\MotionVector.csv";
+
+            string openCvFile =
+                @"C:\Anime\TestImages\OpenCV_Output\OpenCVFlow.csv";
+
+            if (!File.Exists(motionFile))
+            {
+                MessageBox.Show(
+                    "MotionVector.csv not found.");
+
+                return;
+            }
+
+            if (!File.Exists(openCvFile))
+            {
+                MessageBox.Show(
+                    "OpenCVFlow.csv not found.");
+
+                return;
+            }
+
+            string[] motionLines =
+                File.ReadAllLines(
+                    motionFile);
+
+            string[] openCvLines =
+                File.ReadAllLines(
+                    openCvFile);
+
+            List<string> compareLines =
+                new List<string>();
+
+            compareLines.Add(
+                "Frame,Part," +
+                "MotionDirection," +
+                "OpenCVDirection," +
+                "MotionLength," +
+                "OpenCVLength");
+
+            foreach (string motionLine in motionLines.Skip(1))
+            {
+                string[] motionCols =
+                    motionLine.Split(',');
+
+                string frame =
+                    motionCols[0];
+
+                string part =
+                    motionCols[1];
+
+                string motionDirection =
+                    motionCols[6];
+
+                string motionLength =
+                    motionCols[8];
+
+                foreach (string cvLine in openCvLines.Skip(1))
+                {
+                    string[] cvCols =
+                        cvLine.Split(',');
+
+                    if (cvCols[0] == frame &&
+                        cvCols[1] == part)
+                    {
+                        string cvDirection =
+                            cvCols[4];
+
+                        string cvLength =
+                            cvCols[6];
+
+                        compareLines.Add(
+                            $"{frame}," +
+                            $"{part}," +
+                            $"{motionDirection}," +
+                            $"{cvDirection}," +
+                            $"{motionLength}," +
+                            $"{cvLength}");
+
+                        break;
+                    }
+                }
+            }
+
+            string compareFile =
+                @"C:\Anime\TestImages\OpenCV_Output\CompareMotion.csv";
+
+            File.WriteAllLines(
+                compareFile,
+                compareLines);
+
+            MessageBox.Show(
+                "CompareMotion.csv generated.");
+        }
+
+        // Remap Function
+        private Mat CreateWarpImage(
+            Mat source,
+            Mat flow,
+            double ratio)
+        {
+            Mat mapX =
+                new Mat(
+                    source.Rows,
+                    source.Cols,
+                    MatType.CV_32FC1);
+
+            Mat mapY =
+                new Mat(
+                    source.Rows,
+                    source.Cols,
+                    MatType.CV_32FC1);
+
+            for (int y = 0;
+                 y < source.Rows;
+                 y++)
+            {
+                for (int x = 0;
+                     x < source.Cols;
+                     x++)
+                {
+                    Vec2f vec =
+                        flow.At<Vec2f>(
+                            y,
+                            x);
+
+                    mapX.Set(
+                        y,
+                        x,
+                        (float)(x - vec.Item0 * ratio));
+
+                    mapY.Set(
+                        y,
+                        x,
+                        (float)(y - vec.Item1 * ratio));
+                }
+            }
+
+            Mat warped =
+                new Mat();
+
+            Cv2.Remap(
+                source,
+                warped,
+                mapX,
+                mapY,
+                InterpolationFlags.Linear);
+
+            return warped;
+        }
+
+        private void btnGenerateInbetween_Click(object reader, EventArgs e)
+        {
+            Mat img1 =
+                    Cv2.ImRead(
+                    @"C:\Anime\TestImages\Source\W01_001.png",
+                    ImreadModes.Unchanged);
+
+            Mat img2 =
+                Cv2.ImRead(
+                @"C:\Anime\TestImages\Source\W02_001.png",
+                ImreadModes.Unchanged);
+
+            Mat gray1 =
+                    new Mat();
+
+            // Grey Scale Conversion
+            Mat gray2 =
+                new Mat();
+
+            Cv2.CvtColor(
+                img1,
+                gray1,
+                ColorConversionCodes.BGR2GRAY);
+
+            Cv2.CvtColor(
+                img2,
+                gray2,
+                ColorConversionCodes.BGR2GRAY);
+
+            // Optical Flow Calculation
+            Mat flow =
+                    new Mat();
+
+            Cv2.CalcOpticalFlowFarneback(
+                gray1,
+                gray2,
+                flow,
+                0.5,
+                3,
+                15,
+                3,
+                5,
+                1.2,
+                0);
+
+            // Warped Image Generation
+            Mat mapX =
+                    new Mat(
+                        img1.Rows,
+                        img1.Cols,
+                        MatType.CV_32FC1);
+
+            Mat mapY =
+                new Mat(
+                    img1.Rows,
+                    img1.Cols,
+                    MatType.CV_32FC1);
+
+            // Half Flow Calculation
+            for (int y = 0;
+                     y < img1.Rows;
+                     y++)
+            {
+                for (int x = 0;
+                     x < img1.Cols;
+                     x++)
+                {
+                    Vec2f vec =
+                        flow.At<Vec2f>(
+                            y,
+                            x);
+
+                    mapX.Set(
+                        y,
+                        x,
+                        (float)(x - vec.Item0 * 0.5));
+
+                    mapY.Set(
+                        y,
+                        x,
+                        (float)(y - vec.Item1 * 0.5));
+                }
+            }
+
+            // Remap 25% Image Generation
+            Mat warpA25 =
+                CreateWarpImage(
+                    img1,
+                    flow,
+                    0.25);
+
+            Mat warpB25 =
+                CreateWarpImage(
+                    img2,
+                    flow,
+                    -0.75);
+
+            Mat blend25 =
+                new Mat();
+
+            Cv2.AddWeighted(
+                warpA25,
+                0.75,
+                warpB25,
+                0.25,
+                0,
+                blend25);
+
+
+            // Remap 50% Image Generation
+            Mat warpA50 =
+                CreateWarpImage(
+                    img1,
+                    flow,
+                    0.50);
+
+            Mat warpB50 =
+                CreateWarpImage(
+                    img2,
+                    flow,
+                    -0.50);
+
+            Mat blend50 =
+                new Mat();
+
+            Cv2.AddWeighted(
+                warpA50,
+                0.50,
+                warpB50,
+                0.50,
+                0,
+                blend50);
+
+            // Remap 75% Image Generation
+            Mat warpA75 =
+                CreateWarpImage(
+                    img1,
+                    flow,
+                    0.75);
+
+            Mat warpB75 =
+                CreateWarpImage(
+                    img2,
+                    flow,
+                    -0.25);
+
+            Mat blend75 =
+                new Mat();
+
+            Cv2.AddWeighted(
+                warpA75,
+                0.25,
+                warpB75,
+                0.75,
+                0,
+                blend75);
+
+
+
+            // Distination for Saving
+            string inbetweenFolder =
+                    @"C:\Anime\TestImages\Inbetween_Output";
+
+            Directory.CreateDirectory(
+                inbetweenFolder);
+
+            // White Background Generation
+            //Mat whiteBackground =
+            //    new Mat(
+            //        warped.Size(),
+            //        MatType.CV_8UC3,
+            //        Scalar.White);
+
+            // Saved
+            string outputFile =
+                    Path.Combine(
+                        inbetweenFolder,
+                        "W02_050_OpenCV.png");
+            // Test PNGs
+            Cv2.ImWrite(
+                @"C:\Anime\TestImages\Inbetween_Output\Test_Source.png",
+                img1);
+            //Cv2.ImWrite(
+            //    @"C:\Anime\TestImages\Inbetween_Output\Test_Warp.png",
+            //    warped);
+
+            // Final Output
+            Cv2.ImWrite(
+                Path.Combine(
+                    inbetweenFolder,
+                    "W02_025_OpenCV.png"),
+                blend25);
+
+            Cv2.ImWrite(
+                Path.Combine(
+                    inbetweenFolder,
+                    "W02_050_OpenCV.png"),
+                blend50);
+
+            Cv2.ImWrite(
+                Path.Combine(
+                    inbetweenFolder,
+                    "W02_075_OpenCV.png"),
+                blend75);
+
+            MessageBox.Show(
+                "OpenCV Inbetween 3 Frames Generated.");
+
+        }
+
+        //
 
         public void ConnectDiffViewer(DiffForm diff)
         {
@@ -40,11 +779,11 @@ namespace BetweenConCon_ver_0_7_2
         {
             InitializeComponent();
 
-            this.Text = "BetweenConCon_v0.7.2";
+            this.Text = "BetweenConCon_v0.8.0 Alpha";
 
             this.Width = 1280;
             this.Height = 480;
-            this.Text = "Diff Viewer [WhiteÅ®BlueÅ®YellowÅ®Red]";
+            
             timer1.Tick += timer1_Tick;
 
     
@@ -482,6 +1221,8 @@ namespace BetweenConCon_ver_0_7_2
             pictureBox1.Image =
                 new Bitmap(tmp);
         }
+
+        
 
         private string GetDirection(int dx,int dy)
         {

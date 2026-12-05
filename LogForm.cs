@@ -8,7 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace BetweenConCon_ver_0_7_2
+namespace BetweenConCon_ver_0_8_0_Alpha
 {
     public partial class LogForm : Form
     {

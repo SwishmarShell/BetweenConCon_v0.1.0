@@ -8,7 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace BetweenConCon_ver_0_7_2
+namespace BetweenConCon_ver_0_8_0_Alpha
 {
     public partial class DiffForm : Form
     {
@@ -19,7 +19,7 @@ namespace BetweenConCon_ver_0_7_2
 
             this.Text =
                 "BetweenConCon Diff Viewer";
-
+            this.Text = "Diff Viewer [White→Blue→Yellow→Red]";
             this.StartPosition =
                 FormStartPosition.Manual;
 
